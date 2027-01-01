@@ -8,7 +8,7 @@ An advanced AI-powered medical chatbot built with **Next.js**, **Google Generati
 
 ## ✨ Features
 
-- **🤖 Intelligent Medical Assistant**: Powered by Google's Gemini 2.5 Flash model
+- **🤖 Intelligent Medical Assistant**: Powered by Google's Gemini 3.8 Flash model
 - **🔍 Vector-Based Context Retrieval**: Uses AstraDB vector database for semantic search of medical knowledge
 - **💬 Real-time Chat Interface**: Responsive, user-friendly chat UI built with React
 - **📚 Medical Knowledge Base**: Retrieves relevant medical context for informed responses
@@ -31,11 +31,11 @@ An advanced AI-powered medical chatbot built with **Next.js**, **Google Generati
 ### Backend
 - **Next.js API Routes** - Serverless backend functions
 - **Google Generative AI API** - Gemini model for chat
-- **@google/generative-ai** - Google AI SDK
+- **@google/genai** - Google AI SDK
 
 ### Database
 - **DataStax AstraDB** - Vector database for semantic search
-- **Vector Embeddings** - text-embedding-004 model
+- **Vector Embeddings** - gemini-embedding-2 model
 
 ### Utilities
 - **ts-node** - TypeScript execution
@@ -54,7 +54,7 @@ graph TB
     User["👤 User"]
     UI["🎨 Next.js Frontend<br/>React UI Components"]
     API["🔌 Chat API Route<br/>POST /api/chat"]
-    Gemini["🤖 Google Generative AI<br/>Gemini 2.5 Flash"]
+    Gemini["🤖 Google Generative AI<br/>Gemini 3.8 Flash"]
     Astra["🗄️ AstraDB<br/>Vector Database"]
     Context["📚 Medical<br/>Knowledge Base"]
     
@@ -94,8 +94,8 @@ graph TB
     subgraph Backend["Backend Layer"]
         Route["route.ts<br/>Chat API Handler"]
         EnvConfig["Environment Config<br/>API Keys & DB Creds"]
-        EmbeddingModel["Embedding Model<br/>text-embedding-004"]
-        ChatModel["Chat Model<br/>gemini-2.5-flash"]
+        EmbeddingModel["Embedding Model<br/>gemini-embedding-2"]
+        ChatModel["Chat Model<br/>gemini-3.8-flash"]
         VectorDB["Vector DB Client<br/>DataAPIClient"]
     end
     
@@ -193,7 +193,7 @@ graph LR
     
     subgraph Processing["Processing Pipeline"]
         Valid["Input Validation"]
-        Embed["Vector Embedding<br/>text-embedding-004"]
+        Embed["Vector Embedding<br/>gemini-embedding-2"]
         Search["Vector Search<br/>Similarity Match"]
         Context["Context Assembly<br/>Relevant Docs"]
         Format["Message Formatting<br/>Gemini Format"]
@@ -201,7 +201,7 @@ graph LR
     end
     
     subgraph Generation["Response Generation"]
-        Chat["Gemini 2.5 Flash<br/>Model Inference"]
+        Chat["Gemini 3.8 Flash<br/>Model Inference"]
         Parse["Response Parsing<br/>Extract Text"]
         Safe["Safety Filter<br/>Medical Guidelines"]
     end
@@ -278,7 +278,7 @@ graph TB
     end
     
     subgraph AI["AI & ML"]
-        GoogleAI["@google/<br/>generative-ai"]
+        GoogleAI["@google/<br/>genai"]
         AISdk["@ai-sdk/<br/>google"]
         LangChain["LangChain<br/>@langchain/*"]
     end
@@ -311,7 +311,7 @@ graph TB
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js 18+ 
+- Node.js 22+ 
 - npm or yarn package manager
 - Environment variables configured (see below)
 
@@ -410,7 +410,7 @@ medicalchatbot/
 
 ### Step 3: Generate Embedding
 - The backend extracts the latest user message
-- Uses Google's `text-embedding-004` model to convert the question into a vector
+- Uses Google's `gemini-embedding-2` model to convert the question into a vector
 - This vector represents the semantic meaning of the question in numerical form
 
 ### Step 4: Retrieve Medical Context
@@ -424,7 +424,7 @@ medicalchatbot/
   - Medical system instructions (be accurate, cite sources, etc.)
   - Retrieved medical context
   - Complete message history for conversational context
-- Gemini 2.5 Flash model generates a medically accurate response
+- Gemini 3.8 Flash model generates a medically accurate response
 - Response is parsed and returned to the frontend
 - Frontend displays the response and updates the UI
 
@@ -643,7 +643,7 @@ Access the app at `http://localhost:3000`
 
 Create a `Dockerfile`:
 ```dockerfile
-FROM node:18-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
@@ -736,7 +736,7 @@ ASTRA_DB_APPLICATION_TOKEN=your_token
 - **Tailwind Merge**: Utility merge for combining Tailwind classes
 
 ### AI & ML
-- **@google/generative-ai**: Official Google AI SDK
+- **@google/genai**: Official Google AI SDK
 - **@ai-sdk/google**: Vercel AI SDK integration for Google
 - **@langchain/core & @langchain/community**: LLM orchestration libraries
 - **langchain**: Complete LangChain toolkit
@@ -799,8 +799,9 @@ ASTRA_DB_APPLICATION_TOKEN=your_token
 **Solution:**
 - Ensure the AstraDB collection is populated with documents
 - Run the seed script: `npm run seed`
+- If you seeded before the switch to `gemini-embedding-2`, seed again. The app ignores vectors made by older models. Using a new `ASTRA_DB_COLLECTION` name keeps the old data as a backup.
 - Check that the collection name matches in environment variables
-- Verify vector embedding dimension matches (1536 for embedding-004)
+- Verify vector embedding dimension matches (768)
 
 ### Issue: "API rate limiting errors"
 
