@@ -279,7 +279,6 @@ graph TB
     
     subgraph AI["AI & ML"]
         GoogleAI["@google/<br/>genai"]
-        AISdk["@ai-sdk/<br/>google"]
         LangChain["LangChain<br/>@langchain/*"]
     end
     
@@ -291,7 +290,6 @@ graph TB
         Dotenv["dotenv"]
         TSNode["ts-node"]
         Puppeteer["puppeteer"]
-        SWR["swr"]
     end
     
     Core --> UIFramework
@@ -737,7 +735,6 @@ ASTRA_DB_APPLICATION_TOKEN=your_token
 
 ### AI & ML
 - **@google/genai**: Official Google AI SDK
-- **@ai-sdk/google**: Vercel AI SDK integration for Google
 - **@langchain/core & @langchain/community**: LLM orchestration libraries
 - **langchain**: Complete LangChain toolkit
 

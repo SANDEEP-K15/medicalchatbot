@@ -1,5 +1,5 @@
 {
-  "name": "f1gpt",
+  "name": "medicalchatbot",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,13 +10,10 @@
     "seed": "ts-node ./scripts/loadDb.ts"
   },
   "dependencies": {
-    "@ai-sdk/google": "^1.2.22",
-    "@ai-sdk/react": "^1.2.12",
     "@datastax/astra-db-ts": "^2.0.2",
     "@google/genai": "^3.12.0",
     "@langchain/community": "^0.3.49",
     "@langchain/core": "^0.3.66",
-    "ai": "^4.3.19",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dotenv": "^16.4.5",
@@ -27,7 +24,6 @@
     "puppeteer-core": "^24.15.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "swr": "^2.3.4",
     "tailwind-merge": "^3.3.1",
     "ts-node": "^10.9.2"
   },
