@@ -1,5 +1,5 @@
 import { DataAPIClient } from "@datastax/astra-db-ts";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { CHAT_MODEL, EMBEDDING_MODEL, embedQuestion, genAI } from "@/lib/gemini";
 import { NextResponse } from "next/server";
 
 const {
@@ -14,7 +14,6 @@ if (!ASTRA_DB_ENDPOINT || !ASTRA_DB_NAMESPACE || !ASTRA_DB_APPLICATION_TOKEN || 
     throw new Error("Missing required environment variables.");
 }
 
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 const client = new DataAPIClient(ASTRA_DB_APPLICATION_TOKEN)
 const db = client.db(ASTRA_DB_ENDPOINT, {
     keyspace: ASTRA_DB_NAMESPACE
@@ -27,14 +26,13 @@ export async function POST(req: Request) {
 
         let docContext = ""
         
-        const model = genAI.getGenerativeModel({ model: "text-embedding-004" });
-        const embedding = await model.embedContent(latestMsg)
-        
         try {
+            const vector = await embedQuestion(latestMsg)
             const collection = await db.collection(ASTRA_DB_COLLECTION!)
-            const cursor = collection.find({}, {
+            // Vectors from different models cannot be compared, so skip any older ones
+            const cursor = collection.find({ embedding_model: EMBEDDING_MODEL }, {
                 sort: {
-                    $vector: embedding.embedding.values
+                    $vector: vector
                 },
                 limit: 10
             })
@@ -89,22 +87,19 @@ export async function POST(req: Request) {
             ...formattedMessages
         ];
 
-        const selectModel = genAI.getGenerativeModel({ 
-            model: "gemini-2.5-flash",
-            generationConfig: {
-                temperature: 0.7,
-                topP: 0.8,
-                topK: 40,
-                maxOutputTokens: 2048,
+        const response = await genAI.models.generateContent({
+            model: CHAT_MODEL,
+            contents: conversationHistory,
+            config: {
+                // Leaves room for the model's thinking, which counts towards this limit
+                maxOutputTokens: 8192,
             }
         });
 
-        const result = await selectModel.generateContent({
-            contents: conversationHistory
-        });
-
-        const response = result.response;
-        const text = response.text();
+        const text = response.text;
+        if (!text) {
+            throw new Error("Gemini returned an empty response");
+        }
 
         return NextResponse.json({ 
             message: text,

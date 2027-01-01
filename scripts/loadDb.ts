@@ -1,7 +1,7 @@
 import { DataAPIClient } from "@datastax/astra-db-ts"
 import "dotenv/config"
 import { RecursiveCharacterTextSplitter } from "langchain/text_splitter";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, embedDocument } from "../lib/gemini";
 import { PuppeteerWebBaseLoader } from "@langchain/community/document_loaders/web/puppeteer";
 
 type SimilarityMetric = "dot_product" | "cosine" | "euclidean"
@@ -17,8 +17,6 @@ const {
 if (!ASTRA_DB_ENDPOINT || !ASTRA_DB_NAMESPACE || !ASTRA_DB_APPLICATION_TOKEN || !ASTRA_DB_COLLECTION || !GEMINI_API_KEY) {
     throw new Error("Missing required environment variables.");
 }
-
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 const data: string[] = [
     "https://www.who.int/news-room/fact-sheets",
@@ -50,7 +48,7 @@ const createCollection = async (similarityMetric: SimilarityMetric = "cosine") =
     try {
         const res = await db.createCollection(ASTRA_DB_COLLECTION, {
             vector: {
-                dimension: 768,
+                dimension: EMBEDDING_DIMENSIONS,
                 metric: similarityMetric
             }
         })
@@ -84,17 +82,6 @@ const scrapePage = async (url: string): Promise<string> => {
     }
 }
 
-const getEmbedding = async (text: string): Promise<number[]> => {
-    try {
-        const model = genAI.getGenerativeModel({ model: "text-embedding-004" });
-        const result = await model.embedContent(text);
-        return result.embedding.values;
-    } catch (error) {
-        console.error("Error generating embedding:", error);
-        throw error;
-    }
-}
-
 const loadSampleData = async () => {
     try {
         const collection = await db.collection(ASTRA_DB_COLLECTION)
@@ -115,12 +102,13 @@ const loadSampleData = async () => {
                 if (!chunk.trim()) continue; 
                 
                 try {
-                    const vector = await getEmbedding(chunk);
+                    const vector = await embedDocument(chunk);
 
                     const res = await collection.insertOne({
                         $vector: vector,
                         text: chunk,
                         source: url,
+                        embedding_model: EMBEDDING_MODEL,
                         timestamp: new Date().toISOString()
                     })
                     
