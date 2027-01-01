@@ -1,5 +1,5 @@
+import "./loadEnv" // Must stay first: lib/gemini reads the API key on import
 import { DataAPIClient } from "@datastax/astra-db-ts"
-import "dotenv/config"
 import { RecursiveCharacterTextSplitter } from "langchain/text_splitter";
 import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, embedDocument } from "../lib/gemini";
 import { PuppeteerWebBaseLoader } from "@langchain/community/document_loaders/web/puppeteer";
@@ -85,6 +85,8 @@ const scrapePage = async (url: string): Promise<string> => {
 const loadSampleData = async () => {
     try {
         const collection = await db.collection(ASTRA_DB_COLLECTION)
+        let inserted = 0;
+        let failed = 0;
         
         for (const url of data) {
             console.log(`Processing: ${url}`);
@@ -112,20 +114,25 @@ const loadSampleData = async () => {
                         timestamp: new Date().toISOString()
                     })
                     
+                    inserted++;
                     console.log(`Inserted chunk from ${url}:`, res);
                     
                     
                     await new Promise(resolve => setTimeout(resolve, 100));
                     
                 } catch (embeddingError) {
+                    failed++;
                     console.error(`Error processing chunk from ${url}:`, embeddingError);
                 }
             }
         }
-        console.log("Data loading completed!");
-        return ;
+        console.log(`Data loading finished: ${inserted} chunks inserted, ${failed} failed`);
+        if (inserted === 0 || failed > 0) {
+            process.exitCode = 1;
+        }
     } catch (error) {
         console.error("Error in loadSampleData:", error);
+        process.exitCode = 1;
     }
 }
 
