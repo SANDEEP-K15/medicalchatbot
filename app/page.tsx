@@ -4,6 +4,7 @@ import { useState } from "react";
 import PromptSuggestionRow from "./components/PromptSuggestionRow";
 import LoadingBubble from "./components/LoadingBubble";
 import Bubble from "./components/Bubble";
+import { MAX_QUESTION_LENGTH } from "@/lib/messages";
 
 interface Message {
   id: string;
@@ -125,6 +126,7 @@ export default function Home() {
                 type="text" 
                 placeholder="Ask me about medical topics..." 
                 value={input} 
+                maxLength={MAX_QUESTION_LENGTH}
                 onChange={(e) => setInput(e.target.value)}
                 className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 disabled={isLoading}

@@ -1,5 +1,6 @@
 import { DataAPIClient } from "@datastax/astra-db-ts";
 import { CHAT_MODEL, EMBEDDING_MODEL, embedQuestion, genAI } from "@/lib/gemini";
+import { parseMessages } from "@/lib/messages";
 import { NextResponse } from "next/server";
 
 const {
@@ -21,8 +22,12 @@ const db = client.db(ASTRA_DB_ENDPOINT, {
 
 export async function POST(req: Request) {
     try {
-        const { messages } = await req.json()
-        const latestMsg = messages[messages.length - 1]?.content
+        const parsed = parseMessages(await req.json().catch(() => null))
+        if ("error" in parsed) {
+            return NextResponse.json({ error: parsed.error, success: false }, { status: 400 });
+        }
+        const { messages } = parsed
+        const latestMsg = messages[messages.length - 1].content
 
         let docContext = ""
         
@@ -45,17 +50,12 @@ export async function POST(req: Request) {
             docContext = "";
         }
 
-        interface ChatMessage {
-            role: 'user' | 'assistant';
-            content: string;
-        }
-
         interface GeminiMessage {
             role: 'user' | 'model';
             parts: { text: string }[];
         }
 
-        const formattedMessages: GeminiMessage[] = (messages as ChatMessage[]).map((msg: ChatMessage): GeminiMessage => ({
+        const formattedMessages: GeminiMessage[] = messages.map((msg): GeminiMessage => ({
             role: msg.role === 'assistant' ? 'model' : 'user',
             parts: [{ text: msg.content }]
         }));
