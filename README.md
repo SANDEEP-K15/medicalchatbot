@@ -458,14 +458,17 @@ Sends a user message and returns an AI-generated medical response.
 **Error Response:**
 ```json
 {
-  "error": "Internal server error",
+  "error": "The AI service is unavailable right now. Please try again later.",
   "success": false
 }
 ```
 
 **Status Codes:**
 - `200 OK` - Successful response
+- `400 Bad Request` - Empty, invalid or overly long question
+- `429 Too Many Requests` - Gemini rate limit reached
 - `500 Internal Server Error` - Server-side error
+- `502 Bad Gateway` - Gemini is unavailable
 
 ---
 
@@ -678,6 +681,9 @@ npm start
 
 # Run ESLint to check code quality
 npm run lint
+
+# Run the tests
+npm test
 
 # Seed database with medical knowledge
 npm run seed
