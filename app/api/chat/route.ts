@@ -1,5 +1,6 @@
 import { DataAPIClient } from "@datastax/astra-db-ts";
 import { CHAT_MODEL, EMBEDDING_MODEL, embedQuestion, genAI } from "@/lib/gemini";
+import { describeError } from "@/lib/errors";
 import { parseMessages } from "@/lib/messages";
 import { NextResponse } from "next/server";
 
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
             docContext = JSON.stringify(docsMap)
         }
         catch (err) {
-            console.log(err);
+            console.error("Answering without medical context:", err);
             docContext = "";
         }
 
@@ -107,10 +108,8 @@ export async function POST(req: Request) {
         });
 
     } catch (error) {
-        console.log("Error querying db or generating response:", error);
-        return NextResponse.json({ 
-            error: "Internal server error",
-            success: false 
-        }, { status: 500 });
+        console.error("Error generating response:", error);
+        const { message, status } = describeError(error);
+        return NextResponse.json({ error: message, success: false }, { status });
     }
 }

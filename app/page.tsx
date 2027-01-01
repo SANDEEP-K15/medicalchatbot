@@ -10,6 +10,7 @@ interface Message {
   id: string;
   content: string;
   role: "user" | "assistant";
+  isError?: boolean;
 }
 
 export default function Home() {
@@ -32,6 +33,8 @@ export default function Home() {
     setInput("");
     setIsLoading(true);
 
+    let errorText = "Could not reach MEDIC. Check your connection and try again.";
+
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -39,16 +42,19 @@ export default function Home() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          // Error notices are for the user, not part of the conversation
           messages: [...messages, userMessage]
+            .filter(message => !message.isError)
+            .map(({ role, content }) => ({ role, content }))
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to get response');
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.message) {
+        errorText = data?.error || "Something went wrong. Please try again.";
+        throw new Error(errorText);
       }
 
-      const data = await response.json();
-      
       const assistantMessage: Message = {
         id: crypto.randomUUID(),
         content: data.message,
@@ -61,8 +67,9 @@ export default function Home() {
       
       const errorMessage: Message = {
         id: crypto.randomUUID(),
-        content: "Sorry, I encountered an error while processing your request. Please try again.",
+        content: errorText,
         role: "assistant",
+        isError: true,
       };
 
       setMessages(prev => [...prev, errorMessage]);
