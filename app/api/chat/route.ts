@@ -76,22 +76,11 @@ export async function POST(req: Request) {
         
         Your primary goal is to educate, inform, and support users in understanding medical topics safely and responsibly.`;
 
-        const conversationHistory = [
-            {
-                role: 'user',
-                parts: [{ text: systemPrompt }]
-            },
-            {
-                role: 'model',
-                parts: [{ text: 'I understand. I will provide accurate, evidence-based medical information while encouraging users to consult healthcare professionals for personal medical advice.' }]
-            },
-            ...formattedMessages
-        ];
-
         const response = await genAI.models.generateContent({
             model: CHAT_MODEL,
-            contents: conversationHistory,
+            contents: formattedMessages,
             config: {
+                systemInstruction: systemPrompt,
                 // Leaves room for the model's thinking, which counts towards this limit
                 maxOutputTokens: 8192,
             }
