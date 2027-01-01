@@ -111,7 +111,7 @@ export default function Home() {
                     Welcome to MEDIC
                   </h2>
                   <p className="text-gray-600 mb-8">
-                    The ultimate platform for medical advice. Get reliable, evidence-based health information.
+                    Ask a question to get general health information. It does not replace a doctor.
                   </p>
                 </div>
                 <PromptSuggestionRow onClickHandler={onPromptClick} />

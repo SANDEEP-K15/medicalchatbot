@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "MEDIC",
-  description: "Replace your Doc",
+  description: "An AI assistant for general health information and education",
 };
 
 export default function RootLayout({
